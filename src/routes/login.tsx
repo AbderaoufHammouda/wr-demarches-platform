@@ -1,14 +1,10 @@
 import { useState } from "react";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { Eye, EyeOff, ArrowRight, Loader2 } from "lucide-react";
-import {
-  AuthLayout,
-  AuthDivider,
-  GoogleButton,
-  AuthInput,
-} from "@/components/auth/AuthLayout";
+import { AuthLayout, AuthDivider, GoogleButton, AuthInput } from "@/components/auth/AuthLayout";
 import { toast } from "sonner";
 import { Toaster } from "@/components/ui/sonner";
+import { useAuth } from "@/lib/auth";
 
 export const Route = createFileRoute("/login")({
   head: () => ({
@@ -29,17 +25,37 @@ export const Route = createFileRoute("/login")({
 function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const { login } = useAuth();
+  const navigate = useNavigate();
 
   const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    const form = new FormData(e.currentTarget);
+    const email = String(form.get("email") || "");
+    const password = String(form.get("password") || "");
     setLoading(true);
-    await new Promise((r) => setTimeout(r, 1200));
-    setLoading(false);
-    toast.success("Connexion réussie ! Bienvenue.");
+    try {
+      await login(email, password);
+      toast.success("Connexion réussie !");
+      // Admin goes to admin panel, users go to messages
+      if (email === "admin@wrdemarche.com") {
+        navigate({ to: "/admin" });
+      } else {
+        navigate({ to: "/messages" });
+      }
+    } catch {
+      toast.error("Identifiants incorrects.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   const onGoogle = () => {
-    toast.info("Redirection vers Google...");
+    toast.info("Connexion Google simulée...");
+    setTimeout(() => {
+      login("google.user@gmail.com", "");
+      navigate({ to: "/messages" });
+    }, 1000);
   };
 
   return (
@@ -59,7 +75,12 @@ function LoginPage() {
           Connectez-vous pour accéder à votre espace.
         </p>
 
-        <div className="mt-8">
+        <div className="mt-3 p-3 rounded-xl bg-primary/8 border border-primary/20 text-xs text-primary space-y-0.5">
+          <div><span className="font-semibold">Admin :</span> admin@wrdemarche.com / n'importe quel mdp</div>
+          <div><span className="font-semibold">Utilisateur :</span> n'importe quel email / mdp</div>
+        </div>
+
+        <div className="mt-6">
           <GoogleButton onClick={onGoogle} label="Continuer avec Google" />
         </div>
 
@@ -83,15 +104,11 @@ function LoginPage() {
             placeholder="••••••••"
             autoComplete="current-password"
           >
-            <Link
-              to="/forgot-password"
-              className="text-xs text-primary hover:underline font-medium"
-            >
+            <Link to="/forgot-password" className="text-xs text-primary hover:underline font-medium">
               Mot de passe oublié ?
             </Link>
           </AuthInput>
 
-          {/* Show/hide password toggle */}
           <div className="-mt-3 flex items-center gap-2">
             <button
               type="button"
@@ -111,9 +128,7 @@ function LoginPage() {
             {loading ? (
               <Loader2 size={18} className="animate-spin" />
             ) : (
-              <>
-                Se connecter <ArrowRight size={16} />
-              </>
+              <>Se connecter <ArrowRight size={16} /></>
             )}
           </button>
         </form>

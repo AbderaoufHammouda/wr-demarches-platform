@@ -8,8 +8,6 @@ import { Testimonials } from "@/components/site/Testimonials";
 import { Contact, Footer } from "@/components/site/Contact";
 import { WhatsAppFab } from "@/components/site/WhatsAppFab";
 import { Toaster } from "@/components/ui/sonner";
-import { LangProvider } from "@/lib/i18n";
-import { ThemeProvider } from "@/lib/theme";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -39,23 +37,19 @@ export const Route = createFileRoute("/")({
 
 function Index() {
   return (
-    <ThemeProvider>
-      <LangProvider>
-        <div className="min-h-screen bg-background">
-          <Navbar />
-          <main>
-            <Hero />
-            <About />
-            <Services />
-            <WhyUs />
-            <Testimonials />
-            <Contact />
-          </main>
-          <Footer />
-          <WhatsAppFab />
-          <Toaster richColors position="top-center" />
-        </div>
-      </LangProvider>
-    </ThemeProvider>
+    <div className="min-h-screen bg-background">
+      <Navbar />
+      <main>
+        <Hero />
+        <About />
+        <Services />
+        <WhyUs />
+        <Testimonials />
+        <Contact />
+      </main>
+      <Footer />
+      <WhatsAppFab />
+      <Toaster richColors position="top-center" />
+    </div>
   );
 }

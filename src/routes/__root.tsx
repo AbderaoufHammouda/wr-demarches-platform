@@ -8,8 +8,11 @@ import {
   Scripts,
 } from "@tanstack/react-router";
 import { type ReactNode } from "react";
-
 import appCss from "../styles.css?url";
+import { ThemeProvider } from "@/lib/theme";
+import { LangProvider } from "@/lib/i18n";
+import { AuthProvider } from "@/lib/auth";
+import { MessagesProvider } from "@/lib/messages";
 
 function NotFoundComponent() {
   return (
@@ -113,7 +116,15 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <Outlet />
+      <ThemeProvider>
+        <LangProvider>
+          <AuthProvider>
+            <MessagesProvider>
+              <Outlet />
+            </MessagesProvider>
+          </AuthProvider>
+        </LangProvider>
+      </ThemeProvider>
     </QueryClientProvider>
   );
 }
